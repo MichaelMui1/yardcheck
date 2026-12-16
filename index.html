@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Yard check</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a24);--panel:light-dark(#eef2f3,#162a38);--ink:light-dark(#14202b,#eef3f5);--soft:light-dark(#4c5c68,#a9bac5);--line:light-dark(#cdd6da,#2c4455);--tarp:light-dark(#12486b,#0f3b58);--hi:#ffd21f;--red:light-dark(#c01620,#ff7a7d);--redbg:light-dark(#fde6e6,#4a1a20);--note:light-dark(#fff3c2,#463c12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.1}
+h2{font-size:26px}h3{font-size:17px}.soft{color:var(--soft)}.num{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:8px}
+button{min-height:46px;padding:8px 16px;border:1.5px solid var(--line);background:var(--bg);font-weight:600;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--tarp);border-color:var(--tarp);color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{min-height:46px;width:100%;padding:9px 12px;border:1.5px solid var(--line);background:var(--bg)}
+:focus-visible{outline:3px solid var(--hi);outline-offset:2px;box-shadow:0 0 0 2px #14202b}
+.wrap{max-width:1120px;margin:auto;padding-inline:16px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--tarp);color:#fff;padding-top:12px}.top .bar{display:flex;justify-content:space-between;align-items:end;gap:12px}
+h1{font-size:34px}.top p{color:#d3e3ed;font-size:15px}.count{text-align:right}.count b{font-size:34px;display:block}
+.tabs{display:flex;gap:4px;margin-top:10px}.tabs button{flex:1;max-width:170px;border:0;border-radius:8px 8px 0 0;background:transparent;color:#fff;padding-inline:6px}.tabs button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+</style>
+<header class="top"><div class="wrap"><div class="bar"><div><h1>Yard check</h1><p id="date"></p></div><div class="count"><b class="num" id="total">0</b><p id="leases">rentals</p></div></div>
+<nav class="tabs" aria-label="Views"><button id="t-walk" data-view="walk">Walk</button><button id="t-report" data-view="report">Report</button><button id="t-trucks" data-view="trucks">Leases</button></nav></div></header>
+<style>
+main{padding-block:16px 60px}#walk{display:grid;gap:18px}
+.lots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.lots button{padding:6px 4px;min-height:58px;line-height:1.15;font-size:15px}.lots b{display:block;font-size:21px}.lots [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.side{border-radius:10px;overflow:hidden;background:#fafbfa;color:#14202b;border:1.5px solid #b9c4ca;margin-top:12px}
+.side .in{padding:14px 12px 12px;text-align:center;background:repeating-linear-gradient(90deg,transparent 0 78px,#dfe5e7 78px 80px)}
+#digits{display:flex;justify-content:center;gap:clamp(3px,1vw,8px);font-size:clamp(64px,19vw,112px);line-height:1}#digits i{font-style:normal;width:.53em}#digits i.e{color:#b4c0c6}
+#msg{font-size:17px;font-weight:600;min-height:52px;display:grid;place-items:center;max-width:34em;margin:auto}
+.tape{height:14px;background:repeating-linear-gradient(90deg,#c8141f 0 54px,#fff 54px 90px);border-top:1px solid #b9c4ca}
+.side.lease .in{background:#c01620;color:#fff}.side.lease #digits i.e{color:#ef9a9e}.side.warn .in{background:#ffe58a}
+#acts{justify-content:center;margin-top:8px}#acts:empty{display:none}#acts button{background:#fff;color:#14202b;border-color:#14202b}
+#mic{width:100%;min-height:68px;font-size:21px;margin-top:12px}#mic.on{background:var(--hi);border-color:var(--hi);color:#14202b}
+#how{font-size:15px;margin-top:8px}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.pad button{min-height:56px;font:700 28px/1 "Barlow Condensed",sans-serif}.pad button.w{font-size:20px}
+details{border-top:1.5px solid var(--line);padding-top:4px;margin-top:12px}summary{min-height:44px;padding-block:10px;font-weight:600;cursor:pointer}
+.list{list-style:none;margin:8px 0 0;padding:0}.list li{border-top:1.5px solid var(--line)}
+.unit{display:flex;width:100%;gap:12px;align-items:center;border:0;border-radius:0;text-align:left;padding:7px 4px;min-height:52px;background:none;font-weight:500}.unit .num{font-size:29px;flex:none}.unit span{flex:1;font-size:15px;line-height:1.3}
+.unit em{font-style:normal;font-weight:700;font-size:14px;padding:3px 8px;border-radius:5px;flex:none}em.L{background:#c01620;color:#fff}em.N{background:var(--note)}
+li.L{background:var(--redbg)}li.L .num{color:var(--red)}li.done .num{text-decoration:line-through;color:var(--soft)}
+@media(min-width:860px){#walk{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:36px}}
+</style>
+<main class="wrap">
+<section id="walk"><div>
+<div class="lots" id="lots" role="group" aria-label="Lot"></div>
+<div class="side" id="side"><div class="in"><div id="digits" class="num" aria-hidden="true"></div><div id="msg" role="status" aria-live="polite"></div><div class="row" id="acts"></div></div><div class="tape"></div></div>
+<button class="go" id="mic">Start talking</button><p class="soft" id="how"></p>
+<details id="keys"><summary>Number pad</summary><div class="pad" id="pad"></div></details>
+<details id="box"><summary>Paste or dictate a list</summary><textarea id="txt" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="List of trucks" placeholder="West back, 1 1 0 4 8 2 day cab, 120365…"></textarea><div class="row" style="margin-top:8px"><button class="go" id="add">Add these</button><button id="clr">Clear box</button></div></details>
+</div><div>
+<div class="row" style="justify-content:space-between"><h2 id="lotname"></h2><button id="undo">Undo last</button></div>
+<ul class="list" id="units"></ul>
+</div></section>
+<style>
+#report,#trucks{display:grid;gap:22px}.enter{background:var(--tarp);color:#fff;border-radius:10px;padding:18px;display:grid;gap:12px}.enter .num{font-size:clamp(58px,15vw,88px);line-height:1}.enter p{color:#d3e3ed}.enter .go{background:var(--hi);border-color:var(--hi);color:#14202b;flex:1 1 180px;font-size:19px;min-height:58px}.enter button:not(.go){background:transparent;color:#fff;border-color:#7fa5bd}
+.cols{columns:300px;column-gap:36px}.cols section{break-inside:avoid;margin-bottom:22px}
+.bar2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(440px,calc(100vw - 24px));padding:18px}dialog::backdrop{background:#0009}dialog form{display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg .x[aria-pressed=true]{background:#c01620;border-color:#c01620;color:#fff}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:8px;font-weight:600;max-width:calc(100vw - 32px);width:max-content;z-index:9}
+</style>
+<section id="report" hidden>
+<div class="row" style="justify-content:space-between"><h2 id="rname"></h2><button id="wipe">Clear today’s list</button></div>
+<p>Send or save this before you close the page. Only lease marks are kept.</p>
+<div class="enter" id="enter"></div>
+<div class="bar2"><button id="cr">Copy all rentals</button><button id="cf">Copy list by lot</button><button id="pdf">Save PDF</button><button id="mail">Email it</button></div>
+<div id="mailbox" hidden><label for="email">Send to</label><div class="row"><input id="email" type="email" autocomplete="email" placeholder="you@work.com" style="flex:1 1 200px;width:auto"><a id="mailgo" href="#">Open email</a></div><p class="soft" id="mailnote" style="margin-top:6px"></p></div>
+<div class="cols" id="rlots"></div></section>
+<section id="trucks" hidden><div><h2>Lease trucks</h2><p class="soft">These numbers are the only thing saved. Enter one on a walk and it goes on the list in red.</p></div>
+<form class="row" id="lf"><label for="ln" style="flex-basis:100%">Add a lease</label><input id="ln" autocomplete="off" placeholder="One number, or paste several" style="flex:1 1 150px;width:auto"><button class="go">Mark as lease</button></form>
+<div class="row"><input id="q" inputmode="numeric" placeholder="Find a lease" aria-label="Find a lease" style="flex:1 1 150px;width:auto"><button type="button" id="lc">Copy leases</button><button id="snd" aria-pressed="true">Sounds on</button></div>
+<ul class="list" id="tlist"></ul></section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form method="dialog" id="df"><h2 id="dt">Edit truck</h2>
+<div class="seg"><button type="button" id="sr">Rental</button><button type="button" id="sl" class="x">Lease</button></div>
+<label id="dnl">Unit number<input id="dn" inputmode="numeric" maxlength="6" autocomplete="off"></label>
+<label>Truck type<input id="dy" list="types" autocomplete="off" placeholder="Pick one or write your own"></label><datalist id="types"></datalist>
+<label id="dll">Lot<select id="dl"></select></label>
+<p id="derr" role="alert" style="color:var(--red)" hidden></p>
+<div class="row"><button class="go" id="dok" type="submit" style="flex:1">Save</button><button type="button" id="dx">Cancel</button><button type="button" id="dd" style="color:var(--red)">Delete</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const LOTS=["Ready Line","West Back","Trailer Line","East Back","East Front","Fuel Island","Shop"],TYPES=[["Reefer trailer","(?:reefer|refrigerated|fridge) trailer"],["Dry van trailer","dry van(?: trailer)?|dry trailer"],["Flatbed","flat ?bed(?: trailer)?"],["Stake truck","stake ?(?:bed|truck)?"],["Sprinter","sprinter(?: van)?"],["Cargo van","(?:cargo|gas) van"],["26 ft box","(?:26|twenty six) ?(?\
+:foot|feet|ft|footer)(?: (?:box|straight))?(?: truck)?|straight truck"],["16 ft box","(?:16|sixteen) ?(?:foot|feet|ft|footer)(?: box)?(?: truck)?"],["Single axle day cab","single axle(?: day cab)?"],["Tandem day cab","tandem(?: axle)?(?: day cab)?|day ?cab"],["Sleeper","sleeper(?: cab)?"],["Reefer truck","reefer(?: truck)?|refrigerated(?: truck)?"],["Box truck","box ?truck"],["Electric","electric(\
+?: truck)?"],["Trailer","trailer"]],RULES=[["lot:0","(?:ready|reddy|red|steady) ?line|yc|yard check"],["lot:1","(?:west|back) ?(?:back|bank|west)"],["lot:2","trailer ?line"],["lot:3","east ?(?:back|bank)"],["lot:4","east ?front"],["lot:5","fuel ?(?:island|islands|aisle|lane)?"],["lot:6","(?:the )?shop"],["cmd:undo","undo(?: that)?|scratch(?: that)?|(?:delete|remove)(?: the)? (?:last|that)(?: one| \
+unit)?"],["cmd:stop","stop listening"],["cmd:rental","(?:not a lease|rental)(?: truck)?"],["cmd:lease","lease[ds]?(?: truck)?"],...TYPES.map(s=>["type:"+s[0],s[1]]),["brk:","next(?: (?:unit|truck|one))?"]].map(([s,k])=>[s,new RegExp("\\b(?:"+k+")\\b","g")]),ONE={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9},WEAK={oh:0,o:0,won:1,to:2,too:2,tu:2,tree:3,free:3,for:4,fore:4,fife:5,
+sicks:6,sex:6,ate:8,niner:9,nein:9},TEEN={ten:10,eleven:11,twelve:12,thirteen:13,fourteen:14,fifteen:15,sixteen:16,seventeen:17,eighteen:18,nineteen:19},TENS={twenty:2,thirty:3,forty:4,fourty:4,fifty:5,sixty:6,seventy:7,eighty:8,ninety:9};function lex(s){let k=" "+s.toLowerCase().replace(/[\r\n]+/g," | ").replace(/[^a-z0-9|]+/g," ")+" ";k=k.replace(/(\d{6})(\d\d) ?(foot|feet|ft)\b/g,"$1 $2 $3").replace(
+/(\d)([a-z])/g,"$1 $2").replace(/([a-z])(\d)/g,"$1 $2");const F=[];for(const[d,o]of RULES)k=k.replace(o,()=>(F.push(d)," #"+(F.length-1)+"# "));const p=k.trim().split(/\s+/),v=[],H=d=>d!==void 0&&(/^\d+$/.test(d)||d in ONE||d in TEEN||d in TENS);let y=!1;for(let d=0;d<p.length;d++){const o=p[d],c=p[d+1];let f=null;if(o==="|"){v.push({brk:1}),y=!1;continue}if(/^#\d+#$/.test(o)){const T=F[+o.slice(1,
+-1)],S=T.indexOf(":"),C=T.slice(0,S),$=T.slice(S+1);v.push(C==="brk"?{brk:1}:{[C]:C==="lot"?+$:$}),y=!1;continue}if(/^\d+$/.test(o))f=o;else if(o in ONE)f=""+ONE[o];else if(o in TEEN)f=""+TEEN[o];else if(o in TENS)c in ONE&&ONE[c]>0?(f=""+TENS[o]+ONE[c],d++):f=TENS[o]+"0";else if((o==="double"||o==="triple")&&c!==void 0&&(c in ONE||/^\d$/.test(c)))f=(""+(ONE[c]??c)).repeat(o==="double"?2:3),d++;else if(o===
+"hundred"&&y)if(c in ONE)f="0"+ONE[c],d++;else{if(c in TEEN||c in TENS||/^\d\d$/.test(c||""))continue;f="00"}else{if((o==="thousand"||o==="and"||o==="dash"||o==="hyphen")&&y)continue;o in WEAK&&(y||H(c)||c in WEAK&&H(p[d+2]))&&(f=""+WEAK[o])}f!==null?(v.push({d:f}),y=!0):y=!1}return v}class Reader{constructor(){this.held="",this.run=[]}flush(k){this.held&&k.push({bad:this.held,check:this.run.slice(
+-1)}),this.held="",this.run=[]}feed(k,F){const p=[];let v=[];const H=()=>{if(!v.length)return;const y=v.join("").length;this.held&&y%6===0&&this.flush(p),this.held||(this.run=[]);for(const d of v)for(d.length%6===0&&this.held&&this.flush(p),this.held+=d;this.held.length>=6;){const o=this.held.slice(0,6);this.held=this.held.slice(6),this.run.push(o),p.push({unit:o})}v=[]};for(const y of lex(k))y.d!==
+void 0?v.push(y.d):(H(),this.flush(p),y.brk||p.push(y));return H(),F&&this.flush(p),p}}{let le=function(){o.date!==p()&&(o={date:p(),units:{}},r=q(),z())},z=function(){try{sessionStorage.setItem(d,JSON.stringify(o))}catch{}},me=function(){try{localStorage.setItem(y,JSON.stringify({set:[...L]}))}catch{}},_=function(e,t){t?L.add(e):L.delete(e),me()},E=function(e){if(!D||!C)return;const t={ok:[[1250,
+.09]],lease:[[190,.28],[150,.4]],dup:[[900,.07],[900,.07]],warn:[[700,.12],[900,.12],[700,.12]],miss:[[600,.14],[380,.22]],lot:[[520,.08],[780,.12]]}[e];let n=D.currentTime+.02;for(const[a,i]of t){const l=D.createOscillator(),u=D.createGain();l.type=e==="lease"?"square":"sine",l.frequency.value=a,u.gain.setValueAtTime(1e-4,n),u.gain.exponentialRampToValueAtTime(e==="lease"?.35:.6,n+.01),u.gain.exponentialRampToValueAtTime(
+1e-4,n+i),l.connect(u).connect(D.destination),l.start(n),l.stop(n+i+.02),n+=i+.06}},M=function(e,t){o.units[e]={...o.units[e],...t},z()},X=function(e){delete o.units[e],z()},Q=function(e,t=f,n=""){le();const a=o.units[e],i=G(e);if(a){E(i?"lease":"dup");const l=a.l===t;r={n:e,k:i?"lease":"warn",msg:(i?"Lease truck. ":"")+(l?`Already on today’s ${LOTS[t]} list.`:`Already on today’s list, in ${LOTS[a.
+l]}.`),acts:l?[]:[["Move to "+LOTS[t],()=>{M(e,{l:t}),r={n:e,msg:"Moved to "+LOTS[t]+".",k:i?"lease":"",acts:[]}}]]};return}re=Math.max(re+1,Date.now()),M(e,{l:t,y:n,a:re,e:0}),i?(E("lease"),r={n:e,k:"lease",msg:`Lease truck. Added to ${LOTS[t]} in red.`,acts:[["Not a lease anymore",()=>K(e,"")],["Take it off",()=>{X(e),r={...q(),msg:`Removed ${e}.`}}]]}):(E("ok"),r={n:e,k:"",msg:(n?n+". ":"")+"Sa\
+ved to "+LOTS[t]+".",acts:[["Mark as lease",()=>K(e,"lease")]]})},K=function(e,t){_(e,t==="lease"),r={n:e,k:t,msg:t?"Marked as lease. It will show up red every time.":"Back to a rental.",acts:[]}},ce=function(){const e=ye();if(!e)return x("Nothing to undo yet.");X(e.n),r={n:"",k:"",msg:`Removed ${e.n}.`,acts:[["Put it back",()=>Q(e.n,e.l,e.y)]]}},P=function(e){for(const t of e){const n=ye();t.unit?
+Q(t.unit):"lot"in t?(f=t.lot,E("lot"),r={n:"",k:"",msg:"Now in "+LOTS[f]+".",acts:[]}):t.type&&n?(M(n.n,{y:t.type}),r.n===n.n&&r.k===""&&(r.msg=t.type+". Saved to "+LOTS[n.l]+".")):t.cmd==="undo"?ce():t.cmd==="stop"?fe():t.cmd==="lease"&&n?(K(n.n,"lease"),E("lease")):t.cmd==="rental"&&n?(K(n.n,""),E("ok")):t.bad&&(E("miss"),r={n:t.bad,k:"warn",msg:`Only caught ${t.bad.length} digit${t.bad.length>1?
+"s":""}. Say that truck again.`+(t.check[0]?` Check ${t.check[0]} too.`:""),acts:[]})}e.length&&g()},Z=function(e,t){S=e,e||(clearTimeout(Y),W="",$.held&&P($.feed("",!0)),ue?.release?.(),ue=null),t&&x(t),g()},we=function(){if(N(),!de){s("txt").focus(),s("txt").scrollIntoView({block:"center"});return}$=new Reader,b=new de,b.lang="en-US",b.continuous=!0,b.interimResults=!0,b.maxAlternatives=5;let e="",
+t=0,n=0;const a=h=>h.toLowerCase().replace(/[^a-z0-9]/g,""),i=h=>lex(h).map(m=>m.d||"").join("").length,l=()=>{let h=0,m=0;for(;m<e.length&&h<t;)/[a-z0-9]/i.test(e[m])&&h++,m++;return e.slice(m)},u=()=>{clearTimeout(n);const h=l();a(h)&&(t=a(e).length,Ae(" "+h))},ae=h=>{const m=Array.from(h,I=>I.transcript);return h.isFinal&&i(m[0])%6&&m.find(I=>i(I)&&i(I)%6===0)||m[0]};b.onresult=h=>{e=Array.from(
+h.results,ae).join(" "),t=Math.min(t,a(e).length);const m=l();a(m)&&(je(" "+m),clearTimeout(n),n=setTimeout(u,($.held.length+i(m))%6?1500:650))},b.onstart=()=>{e="",t=0,S||Z(!0),navigator.wakeLock?.request("screen").then(h=>ue=h).catch(()=>{})},b.onerror=h=>{/not-allowed|service|capture/.test(h.error)&&(b=null,Z(!1,be.not_granted))},b.onend=()=>{u(),b&&S&&setTimeout(()=>{try{b?.start()}catch{}},200)};
+try{b.start()}catch{x(be.upstream_error)}},fe=function(){{const e=b;b=null,e?.stop(),setTimeout(()=>Z(!1),400)}},x=function(e){s("toast").textContent=e,s("toast").hidden=!1,clearTimeout($e),$e=setTimeout(()=>s("toast").hidden=!0,4200)},V=function(){const e=W||R||$.held,t=e||r.n;s("digits").innerHTML=Array.from({length:6},(n,a)=>t[a]?`<i>${k(t[a])}</i>`:'<i class="e">0</i>').join(""),s("side").className=
+"side "+(e?"":r.k),s("msg").textContent=e?S?"Listening…":"":r.msg,s("acts").innerHTML=e?"":r.acts.map((n,a)=>`<button data-a="${a}">${k(n[0])}</button>`).join("")},g=function(){le();const e=O(),t=e.filter(n=>n.s!=="lease");s("date").textContent=v(p()),s("total").textContent=t.length,s("leases").textContent="rentals"+(e.length>t.length?`, ${e.length-t.length} lease`:"");for(const n of["walk","rep\
+ort","trucks"])s(n).hidden=n!==c,s("t-"+n).setAttribute("aria-pressed",n===c);if(c==="walk"){s("lots").innerHTML=LOTS.map((a,i)=>`<button data-l="${i}" aria-pressed="${i===f}"><b class="num">${e.filter(l=>l.l===i).length}</b>${a}</button>`).join("");const n=!!de;s("mic").hidden=!n,s("mic").textContent=S?"Listening. Tap to stop":"Start talking",s("mic").classList.toggle("on",S),n!==ke&&(ke=n,s("key\
+s").open=!n),s("how").textContent=n?"Say the lot, then each truck one digit at a time. Add the type if you want: “1 1 0 4 8 2, day cab.” Also: “lease”, “undo”.":navigator.standalone?"For voice, open this page in Safari instead of from your Home Screen.":"Tap six digits. It saves on the sixth.",s("lotname").textContent=LOTS[f],s("units").innerHTML=e.filter(a=>a.l===f).reverse().map(a=>xe(
+a)).join("")||'<li class="soft" style="padding:14px 4px">No trucks here yet.</li>',V()}else c==="report"?Te():se()},Te=function(){const e=O(),t=J(),n=t.filter(a=>!a.e);s("rname").textContent=`${t.length} rentals to enter`,s("enter").innerHTML=t.length?n.length?`<p>Next up: ${LOTS[n[0].l]}${n[0].y?", "+k(n[0].y):""}</p><div class="num">${n[0].n}</div><div class="row"><button class="go" id="next">Co\
+py and go to next</button>${n.length<t.length?'<button id="back">Back one</button>':""}</div><p>${t.length-n.length} of ${t.length} done</p>`:`<div class="num" style="font-size:44px">All ${t.length} copied</div><div class="row"><button id="back">Back one</button><button id="redo">Start over</button></div>`:"<p>Trucks you record on the walk show up here, ready to enter.</p>";for(const a of["cr","cf",
+"pdf","mail","wipe"])s(a).disabled=!e.length;s("rlots").innerHTML=LOTS.map((a,i)=>{const l=e.filter(u=>u.l===i);return l.length?`<section><h2>${a} <span class="soft">${l.length}</span></h2><ul class="list">${l.map(u=>xe(u,u.e?"done":"")).join("")}</ul></section>`:""}).join(""),ne()},ne=function(){const e=s("email").value.trim();s("mailgo").href="mailto:"+encodeURIComponent(e).replace("%40","@")+"?\
+subject="+encodeURIComponent("Yard check "+o.date)+"&body="+encodeURIComponent(Se()).replace(/%0A/g,"%0D%0A"),s("mailnote").textContent="Puts the list in the message, leases labeled. If your email app doesn’t open, use “Copy list by lot”."},Le=function(){const e=w=>String(w).replace(/[^\x20-\x7e]/g,"").replace(/[\\()]/g,"\\$&"),t=[];let n="",a=0,i=0;const l=[54,318],u=(w,A,U,j=12,Be=0,Fe="0.\
+08 0.13 0.17")=>n+=`BT ${Fe} rg /F${Be?2:1} ${j} Tf ${w} ${A} Td (${e(U)}) Tj ET
+`,ae=O(),h=J(),m=()=>{n="",u(54,738,"Yard check",24,1),u(54,718,`${v(u.date,{weekday:"long",month:"long",day:"numeric",year:"numeric"})}   ${h.length} rentals, ${ae.length-h.length} lease`,12),n+=`0.07 0.28 0.42 RG 1.5 w 54 706 m 558 706 l S
+`,a=680,i=0},I=w=>{a-w<48&&(i===0?(i=1,a=680):(t.push(n),m()))};m(),LOTS.forEach((w,A)=>{const U=ae.filter(j=>j.l===A);if(U.length){I(60),u(l[i],a,`${w} (${U.length})`,15,1),a-=21;for(const j of U)I(17),j.s==="lease"?(n+=`0.99 0.85 0.85 rg ${l[i]-5} ${a-5} 245 17 re f
+`,u(l[i],a,j.n,13,1,"0.75 0.05 0.1"),u(l[i]+58,a,"LEASE",11,1,"0.75 0.05 0.1"),u(l[i]+104,a,j.y||"",11)):(u(l[i],a,j.n,13,1),u(l[i]+58,a,j.y||"",11)),a-=18;a-=14}}),t.push(n);const oe=["<</Type/Catalog/Pages 2 0 R>>",`<</Type/Pages/Count ${t.length}/Kids[${t.map((w,A)=>5+A*2+" 0 R").join(" ")}]>>`,"<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold\
+>>"];t.forEach((w,A)=>oe.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${6+A*2} 0 R>>`,`<</Length ${w.length}>>
+stream
+${w}endstream`));let ie=`%PDF-1.4
+`;const Ne=oe.map((w,A)=>{const U=ie.length;return ie+=`${A+1} 0 obj
+${w}
+endobj
+`,U}),Me=ie.length;return ie+`xref
+0 ${oe.length+1}
+0000000000 65535 f 
+${Ne.map(w=>String(w).padStart(10,"0")+` 00000 n 
+`).join("")}trailer
+<</Size ${oe.length+1}/Root 1 0 R>>
+startxref
+${Me}
+%%EOF`},se=function(){const e=s("q").value.replace(/\D/g,""),t=[...L].filter(n=>!e||n.includes(e)).sort();s("snd").textContent=C?"Sounds on":"Sounds off",s("snd").setAttribute("aria-pressed",C),s("tlist").innerHTML=t.slice(0,200).map(n=>`<li class="L"><div class="unit"><b class="num">${n}</b><span></span><button data-un="${n}">Not a lease</button></div></li>`).join("")+(t.length>200?`<li class="so\
+ft" style="padding:12px 4px">${t.length-200} more. Search to narrow it down.</li>`:"")||`<li class="soft" style="padding:14px 4px">${L.size?"No lease with that number.":"No leases marked yet."}</li>`},Re=function(e){const t=o.units[e];T={n:e,lease:G(e)},s("dt").textContent="Edit "+e,s("dn").value=e,s("dy").value=t.y||"",s("dl").value=t.l,s("derr").hidden=!0,ge(),s("dlg").showModal()},Ee=function(e){
+e=e||{};try{const n=JSON.parse(sessionStorage.getItem(d));n?.units&&(o=n)}catch{}e.T?.units&&(o=e.T);try{const n=JSON.parse(localStorage.getItem(y));n&&(L=new Set(n.set))}catch{}e.view&&(c=e.view),Number.isInteger(e.lot)&&(f=e.lot),e.txt&&(s("txt").value=e.txt,B=e.used||0),g();let t=p();setInterval(()=>{p()!==t&&(t=p(),g())},6e4)};var fresh=le,keep=z,keepLeases=me,setLease=_,tone=E,put=M,forget=X,
+record=Q,mark=K,undo=ce,apply=P,setTalk=Z,startTalk=we,stopTalk=fe,toast=x,drawPlate=V,draw=g,drawReport=Te,mailto=ne,makePDF=Le,drawTrucks=se,open=Re,boot=Ee;const s=e=>document.getElementById(e),k=e=>String(e??"").replace(/[&<>"']/g,t=>"&#"+t.charCodeAt(0)+";"),F=e=>e.getFullYear()+"-"+String(e.getMonth()+1).padStart(2,"0")+"-"+String(e.getDate()).padStart(2,"0"),p=()=>F(new Date),v=(e,t={weekday:"\
+long",month:"long",day:"numeric"})=>new Date(e+"T12:00").toLocaleDateString("en-US",t),y="yc-leases",d="yc-today";let o={date:p(),units:{}},c="walk",f=0,T=null,S=!1,C=!0,$=new Reader,R="",W="",L=new Set;const q=()=>({n:"",msg:"Say or tap a six-digit number.",k:"",acts:[]});let r=q();const G=e=>L.has(e),O=()=>Object.entries(o.units).map(([e,t])=>({n:e,...t,s:G(e)?"lease":""})).sort((e,t)=>e.a-t.a);
+let D;const N=()=>{try{D??=new(window.AudioContext||window.webkitAudioContext),D.resume()}catch{}};let re=0;const ye=()=>O().pop();let ke=null,de=!navigator.standalone&&(window.SpeechRecognition||window.webkitSpeechRecognition),b=null,Y=0,ue=null;const Ae=e=>{W="",clearTimeout(Y),P($.feed(e)),$.held&&(Y=setTimeout(()=>P($.feed("",!0)),6e3)),V()},je=e=>{clearTimeout(Y);const t=new Reader;t.held=$.held,
+t.feed(e);const n=lex(e).filter(a=>a.d).map(a=>a.d).join("");W=e?t.held||n.slice(-6):"",!e&&$.held&&(Y=setTimeout(()=>P($.feed("",!0)),6e3)),V()},be={not_granted:"The microphone is blocked. Allow it for this page, or use the box below.",unavailable:"Voice isn’t available here. Use the box below.",hidden:"Stopped listening when you left the page.",rate_limited:"Voice is busy. Try again in a momen\
+t.",upstream_error:"Lost the microphone. Tap to start again.",time_limit:"Stopped after an hour. Tap to keep going."};s("mic").onclick=()=>S?fe():we();let B=0,ee=0;const ve=e=>{const t=new Reader().feed(s("txt").value,e);t.length<B&&(B=t.length);const n=t.slice(B);return B=t.length,P(n),n.length};s("txt").onfocus=N,s("txt").oninput=()=>{if(!s("txt").value){B=0;return}clearTimeout(ee),ee=setTimeout(
+()=>ve(!1),1200)},s("add").onclick=()=>{N(),clearTimeout(ee),ve(!0),s("txt").value="",B=0},s("clr").onclick=()=>{clearTimeout(ee),s("txt").value="",B=0};const he=e=>{if(N(),e==="Back"?R=R.slice(0,-1):e==="Clear"?R="":(R+=e,r={n:"",k:"",msg:"",acts:[]}),R.length===6){const t=R;R="",Q(t),g()}else V()};s("pad").innerHTML=["1","2","3","4","5","6","7","8","9","Clear","0","Back"].map(e=>`<button class="${e.
+length>1?"w":""}" data-k="${e}">${e}</button>`).join(""),s("pad").onclick=e=>{const t=e.target.dataset.k;t&&he(t)},addEventListener("keydown",e=>{c!=="walk"||s("dlg").open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)||(/^\d$/.test(e.key)?he(e.key):e.key==="Backspace"&&R&&he("Back"))});let $e;s("acts").onclick=e=>{const t=r.acts[e.target.dataset.a];
+t&&(N(),t[1](),g())};const xe=(e,t="")=>`<li class="${e.s==="lease"?"L":""} ${t}"><button class="unit" data-n="${e.n}"><b class="num">${e.n}</b><span>${k(e.y||"")}</span>${e.s==="lease"?'<em class="L">Lease</em>':""}</button></li>`,J=()=>LOTS.flatMap((e,t)=>O().filter(n=>n.l===t&&n.s!=="lease"));async function te(e,t){try{return await navigator.clipboard.writeText(e),x(t),!0}catch{const n=document.
+createElement("textarea");n.value=e,document.body.append(n),n.select();const a=document.execCommand("copy");return n.remove(),x(a?t:"Copy was blocked by the browser."),a}}s("enter").onclick=async e=>{const t=J(),n=e.target.id;if(n==="next"){const a=t.find(i=>!i.e);await te(a.n,a.n+" copied. Paste it in.")&&(M(a.n,{e:Date.now()}),g(),s("next")?.focus())}else if(n==="back"){const a=t.filter(i=>i.e).
+sort((i,l)=>l.e-i.e)[0];M(a.n,{e:0}),g()}else n==="redo"&&(t.forEach(a=>M(a.n,{e:0})),g())};const Se=()=>`Yard check, ${v(o.date)}
+`+LOTS.map((e,t)=>{const n=O().filter(a=>a.l===t);return n.length?e+`
+`+n.map(a=>a.n+(a.y?"  "+a.y:"")+(a.s==="lease"?"  LEASE":"")).join(`
+`):""}).filter(Boolean).join(`
+`);s("cr").onclick=()=>te(J().map(e=>e.n).join(`
+`),J().length+" rentals copied."),s("cf").onclick=()=>te(Se(),"List copied."),s("mail").onclick=()=>{s("mailbox").hidden=!s("mailbox").hidden,ne()},s("email").oninput=ne;let pe=0;s("wipe").onclick=()=>{if(Date.now()-pe>4e3){pe=Date.now(),s("wipe").textContent="Tap again to clear",setTimeout(()=>s("wipe").textContent="Clear today’s list",4e3);return}pe=0,o.units={},z(),r=q(),g(),x("List cleared. \
+Lease marks are still saved.")};let Ce=null;s("pdf").onclick=async()=>{const e=`Yard check ${o.date}.pdf`,t=new Blob([Le()],{type:"application/pdf"});if(Ce){try{await Ce.save({filename:e,data:t}),x("PDF saved.")}catch(i){i.code!=="declined"&&x("Couldn’t save the PDF here. Open this page on your computer to save it.")}return}const n=new File([t],e,{type:"application/pdf"});if(/iPhone|iPad|Android/.
+test(navigator.userAgent)&&navigator.canShare?.({files:[n]})){navigator.share({files:[n],title:e}).catch(()=>{});return}const a=document.createElement("a");a.href=URL.createObjectURL(t),a.download=e,a.click(),setTimeout(()=>URL.revokeObjectURL(a.href),9e3)},s("q").oninput=se,s("snd").onclick=()=>{C=!C,N(),E("ok"),se()},s("lf").onsubmit=e=>{e.preventDefault();const t=[...new Set(new Reader().feed(s(
+"ln").value.replace(/[,;]/g,`
+`),!0).filter(n=>n.unit).map(n=>n.unit))];if(!t.length)return x("Unit numbers are six digits.");t.forEach(n=>_(n,!0)),s("ln").value="",g(),x(t.length===1?t[0]+" marked as lease.":t.length+" marked as lease.")},s("lc").onclick=()=>L.size?te([...L].sort().join(", "),L.size+" lease numbers copied."):x("No leases marked yet."),s("types").innerHTML=TYPES.map(e=>`<option value="${e[0]}">`).join(""),s("d\
+l").innerHTML=LOTS.map((e,t)=>`<option value="${t}">${e}</option>`).join("");const ge=()=>{s("sr").setAttribute("aria-pressed",!T.lease),s("sl").setAttribute("aria-pressed",T.lease)};s("sr").onclick=()=>{T.lease=!1,ge()},s("sl").onclick=()=>{T.lease=!0,ge()},s("dx").onclick=()=>s("dlg").close(),s("dd").onclick=()=>{const e=T.n;X(e),r.n===e&&(r={...q(),msg:`Removed ${e}.`}),s("dlg").close(),g(),x(e+
+" deleted.")},s("df").onsubmit=e=>{e.preventDefault();const{n:t,lease:n}=T,a=s("dn").value.replace(/\D/g,""),i=a.length!==6?"Unit numbers are six digits.":a!==t&&o.units[a]?a+" is already on the list.":"";if(i){s("derr").textContent=i,s("derr").hidden=!1;return}const l=o.units[t]||{a:Date.now()};a!==t&&delete o.units[t],M(a,{l:+s("dl").value,y:s("dy").value.trim().slice(0,40),a:l.a,e:a===t&&l.e||0}),
+n!==G(a)&&_(a,n),r.n===t&&(r={n:a,k:n?"lease":"",msg:"Updated.",acts:[]}),s("dlg").close(),g()},document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;const n=t.dataset;n.view?(c=n.view,g()):n.l!==void 0?(N(),f=+n.l,r.n||(r={n:"",k:"",msg:"Now in "+LOTS[f]+".",acts:[]}),g()):n.n?Re(n.n):n.un&&(_(n.un,!1),g(),x(n.un+" is a rental again."))}),s("undo").onclick=()=>{N(),
+ce(),g()};const De=void 0;Ee()}
+</script></body></html>
